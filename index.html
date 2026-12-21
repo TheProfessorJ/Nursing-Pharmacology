@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharm Scroll</title>
+<meta name="claude:search" content="A phone-style study app for a nursing pharmacology class. Students pick a unit or all units, then swipe through full-screen cards: quick checks, NCLEX-style questions and Did you know facts, with explanations, missed-card review and bookmarks. Healthcare illustrations such as pharmacy shelves, heart monitors and blood cells fill the screen behind each card. Also called pharmacology flashcards or a drug quiz feed.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0c1a14,#eefaf4);--soft:light-dark(#e9f6f0,#0f2b1f);--line:light-dark(#b9d3c7,#2b5442);--mut:light-dark(#4a6157,#a5c4b6);--em:#007a4d;--pink:#ffd6e0;--hot:light-dark(#b3123f,#ff9db5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 17px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;text-align:left}
+button:focus-visible,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2{font-weight:800;line-height:1.12;margin:0;text-wrap:balance}p{margin:0}a{color:inherit}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#home,#study{height:100%;max-width:560px;margin:auto}
+#home{overflow-y:auto}
+.hero{background:var(--em);color:#fff;padding:24px 20px 20px;position:relative;overflow:hidden}
+.hero svg{position:absolute;right:-24px;top:-6px;width:200px}
+.hero h1{font-size:46px;letter-spacing:-.02em;max-width:5em}.hero p{margin-top:8px;max-width:11em}
+.big{display:grid;grid-template-columns:1fr 1fr;background:var(--pink);color:#0c1a14}
+.big button{padding:14px 20px}.big button:first-child{grid-column:1/-1;border-bottom:2px solid #fff}.big button+button+button{border-left:2px solid #fff}
+.big b{display:block;font-weight:800;font-size:20px}
+.units{padding:18px 20px 30px}.units h2{font-size:24px;margin-bottom:8px}
+.units button{width:100%;display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.units button i{font-style:normal;font-weight:800;font-size:28px;color:var(--mut)}.units b{display:block;line-height:1.25}.units small{font-size:14px;color:var(--mut)}
+.units .on i{color:light-dark(#007a4d,#3ddc97)}.go{background:var(--em);color:#fff;border-radius:20px;padding:7px 16px;font-weight:700}
+.units button:disabled{cursor:default}.foot{font-size:14px;color:var(--mut);margin-top:16px}
+</style>
+<main id="home"><div class="hero"><svg viewBox="0 0 200 200" aria-hidden="true"><g transform="rotate(38 100 100)"><path d="M62 100V62a38 38 0 0 1 76 0v38z" fill="#ffd6e0"/><path d="M62 100h76v46a38 38 0 0 1-76 0z" fill="#fff"/><path d="M76 62a24 24 0 0 1 14-22v50H76z" fill="#fff" opacity=".7"/></g></svg><h1>Pharm Scroll</h1><p>NURS 310, Spring 2027. Refresh what you learned in lecture.</p></div>
+<div class="big" id="big"></div><div class="units"><h2>Pick a unit</h2><div id="ulist"></div><p class="foot">A study aid for class. Don’t use it to make dosing decisions. Your progress is saved only on this device.</p></div></main>
+<style>
+#study{display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{padding:4px 14px 8px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;font-size:15px}.top button{font-weight:700;padding:0 10px 0 0}.top b{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:light-dark(#007a4d,#3ddc97);width:0}
+nav{display:flex;gap:6px;margin-top:8px}nav button{flex:1 1 auto;text-align:center;background:var(--soft);border-radius:22px;padding:0 6px;font-size:15px}
+nav button[aria-pressed=true]{background:var(--em);color:#fff;font-weight:700}
+#feed{overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;position:relative}#feed::-webkit-scrollbar{display:none}
+.card{min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column}
+.card{position:relative;overflow:hidden}.bg{position:absolute;inset:0;width:100%;height:100%}
+.gap{flex:1 1 0;min-height:110px}.n .gap{min-height:64px}
+.txt{position:relative;margin:0 10px 10px;padding:14px 16px;border-radius:20px;background:var(--bg)}
+.kind{font-size:15px;font-weight:700;color:var(--hot);margin-bottom:4px}
+.card h2{font-size:clamp(22px,6vw,28px);margin-bottom:12px}.n h2{font-size:19px;line-height:1.3;font-weight:700}
+.f h2{font-size:clamp(27px,8vw,36px)}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opts button{background:var(--soft);border:2px solid transparent;border-radius:12px;padding:8px 14px;font-weight:700;font-size:16px;line-height:1.3;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.opts button span+span{font-size:14px;flex:none;max-width:7em;text-align:right}
+.opts button:disabled{cursor:default}.opts [aria-pressed=true]{border-color:light-dark(#007a4d,#3ddc97)}
+.opts .yes{background:var(--em);color:#fff}.opts .no{border-color:var(--hot)}
+.src{font-size:14px;color:var(--mut);margin-top:8px}.src a{display:inline-block;padding:4px 0}
+.act{display:flex;gap:8px;margin-top:12px}.act button{border-radius:22px;padding:0 18px;font-weight:700;background:var(--soft)}
+.act [aria-pressed=true]{background:var(--pink);color:#0c1a14}.act .next,.chk,.end button{background:var(--ink);color:var(--bg)}.act .next{margin-left:auto}
+.chk{border-radius:22px;padding:0 20px;font-weight:700}.chk:disabled{opacity:.45;cursor:default}
+.end{justify-content:center;padding:28px 24px;gap:12px;background:var(--pink);color:#0c1a14}.end h2{font-size:38px;margin:0}.end button{border-radius:24px;padding:0 22px;font-weight:700;align-self:start;background:#0c1a14;color:#fff}
+</style>
+<main id="study" hidden><header><div class="top"><button id="back">Units</button><b id="name"></b><span id="score" aria-live="polite"></span></div><div class="bar"><i id="prog"></i></div>
+<nav aria-label="Show"><button data-f="">All</button><button data-f="q">Quick check</button><button data-f="n">NCLEX prep</button><button data-f="f">Facts</button></nav></header><div id="feed" tabindex="0" aria-label="Study cards"></div></main>
+<script src="cards.js"></script>
+<script>
+// Healthcare pictures behind the cards. scene(n, seed): n picks the subject, seed varies its colours and shapes.
+const scene=(()=>{
+let s=1,uid=0;const r=(a=1,b)=>{s=(s*1664525+1013904223)>>>0;const x=s/4294967296;return b===undefined?x*a:a+x*(b-a)},pick=a=>a[r(a.length)|0],rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const grad=(c,x2=0,y2=1)=>{const id='g'+uid++;return [`<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${c.map((k,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${k}"/>`).join('')}</linearGradient>`,`url(#${id})`]};
+const sky=(...c)=>{const [d,u]=grad(c);return `${d}<path d="M0 0h400v900H0z" fill="${u}"/>`};
+const glow=(x,y,R,c,o=.8)=>{const id='g'+uid++;return `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><circle cx="${x}" cy="${y}" r="${R}" fill="url(#${id})"/>`};
+const orb=(x,y,R,c)=>glow(x,y,R*4,c,.7)+`<circle cx="${x}" cy="${y}" r="${R}" fill="${c}"/>`;
+const stars=(n,h=420)=>rep(n,()=>`<circle cx="${r(400)|0}" cy="${r(h)|0}" r="${r(.5,1.9).toFixed(1)}" fill="#fff" opacity="${r(.4,1).toFixed(1)}"/>`);
+const at=(x,y,z,a,b)=>`<g transform="translate(${x|0} ${y|0}) rotate(${a|0}) scale(${z.toFixed(2)})">${b}</g>`;
+const cloud=(x,y,z,o)=>at(x,y,z,0,`<path d="M-70 14a16 16 0 0 1 8-30 30 30 0 0 1 52-14 24 24 0 0 1 42 6 20 20 0 0 1 26 38z" fill="#fff" opacity="${o}"/>`);
+// Even scatter: one item per grid cell, nudged
+const scatter=(cols,rows,y0,h,f)=>rep(cols*rows,i=>{const c=i%cols,q=i/cols|0,w=400/cols;return f(w*(c+.5+(q%2?.22:-.22))+r(-w,w)*.12,y0+h*(q+.5)+r(-h,h)*.12,i)});
+const capsule=(a,b)=>`<path d="M-15 0v-20a15 15 0 0 1 30 0V0z" fill="${a}"/><path d="M-15 0h30v20a15 15 0 0 1-30 0z" fill="${b}"/><path d="M-9-20a6 6 0 0 1 5-7v48a6 6 0 0 1-5-5z" fill="#fff" opacity=".45"/>`;
+const tablet=c=>`<circle r="19" cy="3" fill="#000" opacity=".18"/><circle r="19" fill="${c}"/><circle r="14" fill="none" stroke="#fff" stroke-width="2" opacity=".5"/><path d="M-13 0h26" stroke="#000" stroke-width="3" opacity=".22"/>`;
+const oval=c=>`<ellipse rx="25" ry="13" cy="3" fill="#000" opacity=".18"/><ellipse rx="25" ry="13" fill="${c}"/><ellipse rx="16" ry="4" cy="-5" fill="#fff" opacity=".4"/>`;
+const cross=(z,c)=>`<path d="M${-z} ${-z*3}h${z*2}v${z*2}h${z*2}v${z*2}h${-z*2}v${z*2}h${-z*2}v${-z*2}h${-z*2}v${-z*2}h${z*2}z" fill="${c}"/>`;
+const jar=(w,h,c,cap)=>`<path d="M${-w/2+3} ${-h}h${w-6}v13h${6-w}z" fill="${cap}"/><rect x="${-w/2}" y="${13-h}" width="${w}" height="${h-13}" rx="5" fill="${c}"/><path d="M${-w/2} ${-h*.62}h${w}v${h*.4}h${-w}z" fill="#fff"/><path d="M${-w*.32} ${-h*.5}h${w*.5}M${-w*.32} ${-h*.36}h${w*.62}" stroke="#33415c" stroke-width="3"/><path d="M${w/2-7} ${20-h}v${h-28}" stroke="#fff" stroke-width="3" opacity=".35"/>`;
+const mixup=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=r(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const kinds=[
+// Pharmacy shelves
+()=>{const p=pick([['#17475a','#0f3342','#c98a4b'],['#3b2a5e','#291c45','#d9a066'],['#5e2438','#421626','#e0a96d']]);return sky(p[0],p[1])+rep(8,q=>{const y=104+q*108;let o='',x=16;while(x<390){const w=r(28,46)|0,h=r(50,82)|0;if(x+w>396)break;o+=at(x+w/2,y,1,0,jar(w,h,pick(['#ff8a1f','#ff8a1f','#2f9fd8','#e8edf5','#2fae7a','#e0556f']),pick(['#fff','#fff','#22304a'])));x+=w+r(4,12)}return o+`<path d="M0 ${y}h400v10H0z" fill="${p[2]}"/><path d="M0 ${y+10}h400v8H0z" fill="#000" opacity=".25"/>`})},
+// Loose pills
+()=>{const p=pick([['#1fb5ad','#0c7f86'],['#ff7d8f','#e0496c'],['#4c6fff','#2a3fc0'],['#ffc83d','#f79a1e']]),c=['#ff5d7d','#fff','#ffd23f','#2ec4b6','#7b5cff','#ff9f43','#eaf2ff'];return sky(p[0],p[1])+scatter(5,10,-10,88,(x,y)=>{const k=r(3)|0,a=r(360);return at(x+3,y+5,1.12,a,k?'':`<rect x="-15" y="-35" width="30" height="70" rx="15" opacity=".18"/>`)+at(x,y,1.12,a,[capsule(pick(c),pick(c)),tablet(pick(c)),oval(pick(c))][k])})},
+// Heart monitor
+()=>{const c=pick(['#3dffa0','#4de1ff','#ff7da0']);const line=(y,a,k)=>{let d=`M-20 ${y}`,x=-20-r(60);while(x<420){d+=`L${x+34|0} ${y}q8-${a*.22|0} 16 0h8l5 ${a*.14|0} 8-${a} 9 ${a*1.35|0} 7-${a*.49|0}h12q12-${a*.36|0} 24 0`;x+=132}return `<path d="${d}" fill="none" stroke="${k}" stroke-width="11" opacity=".18"/><path d="${d}" fill="none" stroke="${k}" stroke-width="3.5" stroke-linejoin="round"/>`};return sky('#0a1f2e','#050d16')+`<path d="${rep(21,i=>`M${i*20} 0v900`)}${rep(45,i=>`M0 ${i*20}h400`)}" stroke="#2c5a6e" stroke-width="1" opacity=".5"/>`+glow(200,120,220,c,.22)+line(100,64,c)+`<path d="M-20 205${rep(12,i=>`q18-44 36 0`)}" fill="none" stroke="#ffd23f" stroke-width="3.5"/>`+line(320,60,'#4de1ff')+line(520,60,c)+line(700,60,'#ffd23f')},
+// Blood cells
+()=>sky('#c9203f','#7a0c26')+glow(200,120,260,'#ff8a7a',.6)+[.55,.85,1.25].map((z,q)=>scatter([7,5,4][q],[14,9,6][q],-20,[64,98,150][q],(x,y)=>at(x,y,z*r(.85,1.1),r(-50,50),`<ellipse rx="34" ry="${r(17,31)|0}" fill="${['#a3142f','#d92f47','#f4485d'][q]}"/><ellipse rx="17" ry="${r(7,13)|0}" fill="#000" opacity=".2"/><path d="M-24-9q22-16 44-3" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".3"/>`))).join('')+at(r(90,310),r(70,170),1.1,0,`<circle r="34" fill="#f1ecff"/>${rep(14,()=>`<circle cx="${r(-24,24)|0}" cy="${r(-24,24)|0}" r="5" fill="#b9a3ee"/>`)}<path d="M-14-8q14-16 24 2 8 18-10 18-20 0-14-20z" fill="#7b5cc9"/>`),
+// DNA
+()=>{const p=pick([['#0b1b4a','#25308f','#4de1ff','#ff6fb5'],['#0b3b3a','#0e6b62','#ffe066','#7dffcf'],['#33104f','#6a1f7d','#ffb35c','#7fd8ff']]),k=r(6);const strand=(cx,R,o)=>{let a='',b='',g='';for(let y=-20;y<900;y+=12){const t=Math.sin(y*.021+k),x1=cx+t*R,x2=cx-t*R;a+=`L${x1|0} ${y}`;b+=`L${x2|0} ${y}`;if(((y+20)/12)%2==0)g+=`<path d="M${x1|0} ${y}L${cx} ${y}" stroke="${p[2]}" stroke-width="5"/><path d="M${cx} ${y}L${x2|0} ${y}" stroke="${p[3]}" stroke-width="5"/>`}return `<g opacity="${o}">${g}<path d="M${a.slice(1)}" fill="none" stroke="${p[2]}" stroke-width="11" stroke-linejoin="round"/><path d="M${b.slice(1)}" fill="none" stroke="${p[3]}" stroke-width="11" stroke-linejoin="round"/></g>`};return sky(p[0],p[1])+strand(40,34,.22)+strand(364,40,.22)+glow(200,130,200,p[2],.3)+`<g transform="rotate(24 200 150)">${strand(200,66,1)}</g>`+rep(26,()=>`<circle cx="${r(400)|0}" cy="${r(500)|0}" r="${r(2,6)|0}" fill="#fff" opacity=".35"/>`)},
+// Ambulance at the hospital, night
+()=>{const p=pick([['#141a4f','#5b3a9a','#ff9fa6'],['#0d2b52','#2f7fae','#c5eef0']]),x=r(20,60);const win=(x,y,n,m)=>rep(n*m,i=>`<path d="M${x+(i%n)*22} ${y+(i/n|0)*26}h13v15h-13z" fill="${r()<.65?'#ffe08a':'#6b84b5'}"/>`);return sky(p[0],p[1],p[2])+stars(50,180)+orb(r(40,100),50,16,'#fff4d6')+`<path d="M130 60h150v240H130z" fill="#dfe8f5"/><path d="M280 110h130v190H280z" fill="#b9c9e2"/><path d="M-10 150h140v150H-10z" fill="#c9d6ea"/><circle cx="205" cy="60" r="34" fill="#fff"/><g transform="translate(205 60)">${cross(7,'#e63950')}</g>`+win(145,108,6,5)+win(296,128,5,5)+win(8,168,5,4)+`<path d="M-10 262h420v650H-10z" fill="#2b3350"/><path d="M0 300h400" stroke="#fff" stroke-width="5" stroke-dasharray="34 24" opacity=".6"/>`+glow(x+128,176,70,'#ff4d5e',.9)+`<g transform="translate(${x|0} 178)"><path d="M0 10h128v76H0zM128 32h34l26 30v24h-60z" fill="#fff"/><path d="M0 54h188v12H0z" fill="#e63950"/><path d="M136 38h22l17 21h-39z" fill="#6fb7e6"/><path d="M112 0h26v10h-26z" fill="#ff4d5e"/><g transform="translate(58 33)">${cross(5,'#e63950')}</g><circle cx="38" cy="88" r="17" fill="#141826"/><circle cx="38" cy="88" r="7" fill="#c9d3e6"/><circle cx="146" cy="88" r="17" fill="#141826"/><circle cx="146" cy="88" r="7" fill="#c9d3e6"/></g>`},
+// IV drip
+()=>{const p=pick([['#bfe9f5','#5fb4d6','#2f86b5'],['#ffd9dc','#f49aa9','#c95f7c'],['#d8f3dc','#7fcaa5','#3a9476']]),x=r(110,290)|0,c=pick(['#ffe28a','#d6f4ff','#ffb3c0']);return sky(p[0],p[1],p[2])+glow(x,110,220,'#fff',.8)+[[x-120,.6,.45],[x+125,.65,.45],[x,1,1]].map(([x,z,o])=>`<g transform="translate(${x} ${z<1?14:0}) scale(${z})" opacity="${o}"><path d="M0-40V20M-46 20h92M0 214v700" stroke="#6b7c93" stroke-width="6" fill="none"/><rect x="-46" y="22" width="92" height="136" rx="16" fill="#fff" opacity=".85"/><path d="M-40 66q20-8 40 0t40 0v74q0 12-12 12h-56q-12 0-12-12z" fill="${c}"/><path d="M-26 88h52M-26 102h36M-26 116h44" stroke="#33415c" stroke-width="4" opacity=".55"/><path d="M30 54h9M30 72h9M30 90h9M30 108h9M30 126h9" stroke="#33415c" stroke-width="2"/><path d="M-4 158h8v14h-8z" fill="#33415c"/><rect x="-11" y="172" width="22" height="42" rx="7" fill="#fff" opacity=".9"/><path d="M0 178q8 12 0 17-8-5 0-17z" fill="#2f86d6"/></g>`).join('')},
+// Germs under the microscope
+()=>{const p=pick([['#1c7f6b','#0a3f45'],['#5a2fa8','#27124f'],['#b8562b','#5e1f2b']]),cs=['#ff6f91','#7dffb0','#ffd23f','#5fd4ff','#c99bff'];return sky(p[0],p[1])+glow(200,120,230,'#fff',.25)+scatter(4,8,-20,112,(x,y)=>{const c=pick(cs),k=r(3)|0;return at(x,y,r(.75,1.25),r(360),k==0?rep(12,i=>`<g transform="rotate(${i*30})"><path d="M0-28v-15" stroke="${c}" stroke-width="4"/><circle cy="-45" r="5" fill="${c}"/></g>`)+`<circle r="30" fill="${c}"/><circle cx="-9" cy="-8" r="7" fill="#000" opacity=".18"/><circle cx="11" cy="6" r="9" fill="#000" opacity=".18"/>`:k==1?`<path d="M-24-14l-6-14M-6-14v-15M12-14l4-15M-24 14l-6 14M-6 14v15M12 14l4 15M38 0q14-14 26 0t24 0" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="-40" y="-16" width="80" height="32" rx="16" fill="${c}"/><path d="M-22-4q10 10 20 0t22 2" stroke="#000" stroke-width="4" opacity=".25" fill="none"/>`:rep(4,i=>`<circle cx="${i*20-30}" cy="${i%2*12-6}" r="14" fill="${c}"/><circle cx="${i*20-34}" cy="${i%2*12-11}" r="4" fill="#fff" opacity=".5"/>`))})},
+// Laboratory bench
+()=>{const p=pick([['#12305f','#2c6fa8'],['#3a1b55','#8b3f8f'],['#0d4a4a','#2a9d8f']]),cs=['#ff5d8f','#4de1ff','#ffd23f','#7dff9b','#c99bff'];const bub=()=>rep(5,()=>`<circle cx="${r(-14,14)|0}" cy="${r(-36,-8)|0}" r="${r(2,5)|0}" fill="#fff" opacity=".7"/>`),fl=()=>{const c=pick(cs);return `<path d="M-11-120h22v44l34 66q5 10-8 10h-74q-13 0-8-10l34-66z" fill="#fff" opacity=".3"/><path d="M-26-46h52l19 36q5 10-8 10h-74q-13 0-8-10z" fill="${c}"/><path d="M-15-126h30v8h-30z" fill="#fff" opacity=".8"/>${bub()}`},rd=()=>{const c=pick(cs);return `<circle cy="-38" r="38" fill="#fff" opacity=".3"/><path d="M-10-120h20v50h-20z" fill="#fff" opacity=".3"/><path d="M-37-46h74a38 38 0 1 1-74 0z" fill="${c}"/><path d="M-14-126h28v8h-28z" fill="#fff" opacity=".8"/>${bub()}`},rk=()=>rep(4,i=>`<path d="M${i*24-46}-104h15v84a7.500 7.500 0 0 1-15 0z" fill="#fff" opacity=".35"/><path d="M${i*24-46} ${-70+r(24)|0}h15V-20a7.500 7.500 0 0 1-15 0z" fill="${cs[i]}"/>`)+`<path d="M-56-60h112v9H-56zM-56-9h112V0H-56z" fill="#d9a066"/>`;const row=(y,z)=>{const a=mixup([fl,rd,rk]);return [70,200,330].map((x,i)=>at(x,y,z,0,a[i]())).join('')+`<path d="M0 ${y}h400v12H0z" fill="#e8eef7"/><path d="M0 ${y+12}h400v10H0z" fill="#000" opacity=".25"/>`};return sky(p[0],p[1])+glow(200,90,230,'#fff',.25)+[150,310,470,630,790].map(y=>row(y,1.02)).join('')},
+// Vials and syringes
+()=>{const p=pick([['#8fdcf5','#3b9fd1'],['#ffcf9f','#f58b6c'],['#cdb8ff','#8562d6']]);const syr=c=>`<path d="M0-104v34" stroke="#7b8aa3" stroke-width="3"/><path d="M-6-72H6v12H-6z" fill="${c}"/><rect x="-14" y="-60" width="28" height="98" rx="4" fill="#fff" opacity=".9"/><path d="M-12-30h24v44h-24z" fill="${c}" opacity=".75"/><path d="M4-50h8M4-38h8M4-26h8M4-14h8M4-2h8M4 10h8" stroke="#33415c" stroke-width="2"/><path d="M-4 14h8v52h-8z" fill="#c4cedd"/><path d="M-22 36h44v6h-44zM-15 64h30v7h-30z" fill="#5c6b84"/>`,vi=c=>`<path d="M-15-52h30v15h-30z" fill="${c}"/><path d="M-11-37h22v8q14 4 14 16v52q0 9-9 9h-32q-9 0-9-9v-52q0-12 14-16z" fill="#fff" opacity=".92"/><path d="M-25-4h50v32h-50z" fill="${c}" opacity=".85"/><path d="M-16 6h32M-16 16h20" stroke="#fff" stroke-width="4"/>`,cs=['#e63950','#1f8fd0','#0f9d76','#7b3fd1','#f08a24'];return sky(p[0],p[1])+glow(200,100,240,'#fff',.45)+scatter(4,7,-16,130,(x,y,i)=>{const o=(i+(i/4|0))%2;return at(x,y,o?.9:1,o?r(20,50):r(-14,14),o?syr(pick(cs)):vi(pick(cs)))})},
+// Stethoscope and hearts
+()=>{const p=pick([['#ff8fa3','#d6365f'],['#36b9c9','#17608a'],['#7a6bff','#3b2aa8']]);return sky(p[0],p[1])+scatter(5,10,-10,88,(x,y)=>at(x,y,r(.5,.95),r(-22,22),r()<.55?`<path d="M0 26C-44-4-30-34-12-32-4-31 0-24 0-20c0-4 4-11 12-12 18-2 32 28-12 58z" fill="#fff" opacity=".22"/>`:`<g opacity=".22">${cross(8,'#fff')}</g>`))+`<g fill="none" stroke-linecap="round"><path d="M112-10v50q0 78 60 78t60-78v-50" stroke="#c4cedd" stroke-width="9"/><path d="M130 86q12 32 42 32t42-32" stroke="#1b2238" stroke-width="15"/><path d="M172 118c0 120 132 110 132 16" stroke="#1b2238" stroke-width="15"/></g><circle cx="304" cy="108" r="37" fill="#c4cedd"/><circle cx="304" cy="108" r="28" fill="#eef3fa"/><path d="M304 126c-26-18-18-36-7-35 5 0 7 5 7 7 0-2 2-7 7-7 11-1 19 17-7 35z" fill="#e63950"/>`},
+// Mortar, pestle and healing plants
+()=>{const p=pick([['#fff0c9','#f3c56b','#8a5a2b'],['#e2f4d5','#9fd08a','#5b4326'],['#ffe1d6','#f0a38b','#6e3b2b']]);const plant=(x,y,h,c,f)=>{let o=`<path d="M${x} ${y}q${r(-14,14)|0}-${h/2|0} 0-${h}" stroke="${c}" stroke-width="5" fill="none"/>`;for(let i=1;i<7;i++){const q=y-h*i/7;for(const d of[-1,1])o+=`<path transform="translate(${x} ${q|0}) scale(${d} 1) rotate(-28)" d="M0 0q16-17 38 0-22 15-38 0z" fill="${c}"/>`}return o+(f?rep(6,i=>`<circle cx="${x+Math.cos(i*1.05)*11|0}" cy="${y-h-4+Math.sin(i*1.05)*11|0}" r="8" fill="${f}"/>`)+`<circle cx="${x}" cy="${y-h-4}" r="7" fill="#ffd23f"/>`:'')};return sky(p[0],p[1])+glow(200,110,220,'#fff',.8)+[[30,190,'#2f8f5b','#fff'],[76,140,'#1f6e4a',''],[322,150,'#1f6e4a',''],[368,200,'#2f8f5b','#b46bff']].map(([x,h,c,f])=>plant(x,262,h,c,f)).join('')+`<path d="M232 144L290 34" stroke="#8d99ae" stroke-width="21" stroke-linecap="round"/><path d="M128 140h144q0 82-46 100l12 22h-76l12-22q-46-18-46-100z" fill="#eef1f6"/><path d="M200 140h72q0 82-46 100l12 22h-38z" fill="#cfd6e2"/><ellipse cx="200" cy="140" rx="74" ry="14" fill="#5aa469"/><path d="M0 262h400v640H0z" fill="${p[2]}"/><path d="M0 262h400v8H0z" fill="#fff" opacity=".25"/>`+rep(14,i=>at(r(20,380),r(290,560),.9,r(360),pick([capsule('#ff5d7d','#fff'),tablet('#fff'),`<path d="M-20 0q20-20 40 0-20 18-40 0z" fill="#4b9b5f"/>`])))}
+];
+return (n,seed)=>{s=(seed*2654435761+n*97)>>>0;r();r();return kinds[n%kinds.length]()};
+})();
+const SCENES=12;
+</script>
+<script>
+{
+const by=Object.fromEntries(CARDS.map(c=>[c.id,c])),$=q=>document.querySelector(q),feed=$('#feed'),KEY='pharm-scroll-1',KIND={q:'Quick check',n:'NCLEX prep',f:'Did you know?'};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Spread the three kinds evenly through a shuffled feed
+const deal=ids=>{const g={q:[],n:[],f:[]};mix(ids).forEach(i=>g[by[i].k].push(i));return Object.values(g).flatMap(l=>l.map((id,i)=>[(i+.2+Math.random()*.6)/l.length,id])).sort((a,b)=>a[0]-b[0]).map(x=>x[1])};
+const right=c=>c.r||1;
+// Fixed option order for each card
+const ord=c=>{let h=7;for(const x of c.id)h=(h*31+x.charCodeAt())>>>0;const a=c.o.map((_,i)=>i);for(let i=a.length-1;i>0;i--){h=(h*1103515245+12345)>>>0;const j=(h>>>16)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={runs:{},miss:[],save:[],cur:null,f:''};
+const ids=k=>k==='miss'?S.miss:k==='save'?S.save:CARDS.filter(c=>k==='all'||c.u==k).map(c=>c.id);
+const start=k=>S.runs[k]={order:deal(ids(k)).slice(0,k==='all'?25:undefined),ans:{},pick:{},at:null};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const load=d=>{if(!d||!d.runs)return;S={...S,...d};for(const l of['miss','save'])S[l]=S[l].filter(i=>by[i]);for(const k in S.runs){const r=S.runs[k];r.order=r.order.filter(i=>by[i]);if(/^\d+$/.test(k))ids(k).forEach(i=>r.order.includes(i)||r.order.push(i))}};
+const ok=(c,a)=>a.length===right(c)&&a.every(i=>i<right(c));
+const home=()=>{S.cur=null;$('#study').hidden=true;$('#home').hidden=false;
+$('#big').innerHTML=`<button data-k="all"><b>All units</b>A mixed set of 25 from everything so far</button><button data-k="miss"><b>Missed</b>${S.miss.length} to retry</button><button data-k="save"><b>Bookmarked</b>${S.save.length} saved</button>`;
+$('#ulist').innerHTML=UNITS.map(([n,d,t])=>{const l=ids(n).length,r=S.runs[n],q=r?Object.keys(r.ans).length:0;return `<button data-k="${n}" class="${l?'on':''}" ${l?'':'disabled'}><i>${n}</i><span><b>${t}</b><small>${d}${l?`, ${l} cards, about 25 minutes`:''}</small></span>${l?`<span class="go">${q?'Resume':'Start'}</span>`:'<small>Coming</small>'}</button>`}).join('');keep()};
+const run=()=>S.runs[S.cur];
+const open=k=>{S.cur=k;S.f='';if(k==='miss'||k==='save'||!S.runs[k]||!S.runs[k].order.length)start(k);$('#home').hidden=true;$('#study').hidden=false;$('#name').textContent={all:'All units',miss:'Missed cards',save:'Bookmarked'}[k]||'Unit '+k;draw()};
+const body=c=>{const r=run(),a=r.ans[c.id],pk=r.pick[c.id]||[],multi=c.r,on=S.save.includes(c.id);
+return `<p class="kind">${a?(ok(c,a)?'Correct':'Not quite'):KIND[c.k]+(multi?': select all that apply':'')}</p><h2>${c.h}</h2>`+
+(c.o?`<div class="opts">${ord(c).map(i=>{const y=i<right(c),m=a&&a.includes(i);return `<button data-i="${i}" ${a?'disabled':''} ${multi&&!a?`aria-pressed="${pk.includes(i)}"`:''} class="${a?(y?'yes':m?'no':''):''}"><span>${c.o[i]}</span>${a&&y?`<span>${multi&&!m?'Missed this one':'Correct'}</span>`:m?'<span>Your answer</span>':''}</button>`}).join('')}</div>${multi&&!a?`<button class="chk" data-chk ${pk.length?'':'disabled'}>Check answer</button>`:''}`:'')+
+(!c.o||a?`<p>${c.t}</p><p class="src">Module ${c.u} lecture, slide${/\D/.test(c.s)?"s":""} ${c.s}${c.l?`<br><a href="${c.l[1]}" target="_blank" rel="noopener">${c.l[0]}</a>`:''}</p>`:'')+
+`<div class="act"><button data-save aria-pressed="${on}">${on?'Bookmarked':'Bookmark'}</button><button class="next" data-next>Next</button></div>`};
+const list=()=>run().order.filter(i=>!S.f||by[i].k===S.f);
+const head=()=>{const r=run(),a=Object.entries(r.ans);$('#score').textContent=a.length?`${a.filter(([i,v])=>ok(by[i],v)).length} of ${a.length} right`:'';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.f));
+const l=list(),i=l.indexOf(r.at);$('#prog').style.width=(r.at==='end'?100:l.length?(Math.max(i,0)+1)/(l.length+1)*100:0)+'%'};
+const endCard=()=>{const k=S.cur,n=run().order.length;if(!n)return k==='miss'?['Nothing to retry','Questions you get wrong will collect here.']:['No bookmarks yet','Tap Bookmark on any card to keep it here.'];
+return k==='all'?['Set complete','Ready for more? The next set is a fresh mix.','Deal another 25']:k==='miss'?['That’s all of them','Questions you got right have left this pile.',S.miss.length?'Retry what’s left':'']:k==='save'?['End of your bookmarks','']:['You finished the unit',S.miss.length?'Your missed cards are waiting if you want another try.':'Nice work.','Shuffle and start over']};
+const endHtml=()=>{const [t,p,b]=endCard();return `<h2>${t}</h2><p>${p}</p>${b?`<button data-again>${b}</button>`:''}${S.miss.length&&S.cur!=='miss'&&run().order.length?`<button data-miss>Retry missed cards (${S.miss.length})</button>`:''}<button data-home>Back to units</button>`};
+// Neighbouring cards always show different pictures
+const shift=Math.random()*SCENES|0;
+const draw=()=>{feed.innerHTML=list().map((i,n)=>{const c=by[i];return `<section class="card ${c.k}" data-id="${i}"><svg class="bg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${scene(n+shift,CARDS.indexOf(c)+1)}</svg><div class="gap"></div><div class="txt">${body(c)}</div></section>`}).join('')+
+`<section class="card end" data-id="end">${endHtml()}</section>`;
+head();keep();const e=run().at&&feed.querySelector(`[data-id="${run().at}"]`);feed.scrollTop=e?e.offsetTop:0};
+const go=d=>{const c=[...feed.children];let i=0;c.forEach((e,k)=>{if(e.offsetTop<=feed.scrollTop+20)i=k});c[Math.max(0,Math.min(c.length-1,i+d))].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('#home').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)open(b.dataset.k)});
+$('#back').addEventListener('click',home);
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.f=b.dataset.f;draw()}});
+feed.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if('next' in d)return go(1);if('home' in d)return home();if('miss' in d)return open('miss');if('again' in d){start(S.cur);return draw()}
+const el=b.closest('.card'),id=el.dataset.id,c=by[id],r=run();let sel;
+const mark=a=>{r.ans[id]=a;S.miss=S.miss.filter(x=>x!==id);if(!ok(c,a))S.miss.push(id);sel='.next';};
+if('save' in d){S.save=S.save.includes(id)?S.save.filter(x=>x!==id):[...S.save,id];sel='[data-save]'}
+else if('chk' in d)mark(r.pick[id]);
+else if(c.r){const i=+d.i,p=r.pick[id]||[];r.pick[id]=p.includes(i)?p.filter(x=>x!==i):[...p,i];sel=`[data-i="${i}"]`}
+else mark([+d.i]);
+const y=feed.scrollTop;el.querySelector('.txt').innerHTML=body(c);
+if(r.ans[id])feed.querySelector('.end').innerHTML=endHtml();
+feed.scrollTop=y;head();keep();el.querySelector(sel).focus({preventScroll:true})});
+let tm;feed.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!S.cur)return;let c;for(const e of feed.children)if(e.offsetTop<=feed.scrollTop+40)c=e;if(c){run().at=c.dataset.id;head();keep()}},120)});
+addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(d&&S.cur){e.preventDefault();go(d)}});
+const boot=d=>{try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}load(d);if(S.cur&&S.runs[S.cur]){$('#home').hidden=true;$('#study').hidden=false;$('#name').textContent={all:'All units',miss:'Missed cards',save:'Bookmarked'}[S.cur]||'Unit '+S.cur;draw()}else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
