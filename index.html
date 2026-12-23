@@ -33,7 +33,7 @@ h1,h2{font-weight:800;line-height:1.12;margin:0;text-wrap:balance}p{margin:0}a{c
 <style>
 #study{display:grid;grid-template-rows:auto minmax(0,1fr)}
 header{padding:4px 14px 8px;border-bottom:1px solid var(--line)}
-.top{display:flex;align-items:center;gap:10px;font-size:15px}.top button{font-weight:700;padding:0 10px 0 0}.top b{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top{display:flex;align-items:center;gap:10px;font-size:15px}.top button{font-weight:700;padding:7px 14px;border-radius:20px;background:#e3efe8;color:#14402c;white-space:nowrap}.top b{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:light-dark(#007a4d,#3ddc97);width:0}
 nav{display:flex;gap:6px;margin-top:8px}nav button{flex:1 1 auto;text-align:center;background:var(--soft);border-radius:22px;padding:0 6px;font-size:15px}
 nav button[aria-pressed=true]{background:var(--em);color:#fff;font-weight:700}
@@ -56,7 +56,7 @@ nav button[aria-pressed=true]{background:var(--em);color:#fff;font-weight:700}
 .chk{border-radius:22px;padding:0 20px;font-weight:700}.chk:disabled{opacity:.45;cursor:default}
 .end{justify-content:center;padding:28px 24px;gap:12px;background:var(--pink);color:#0c1a14}.end h2{font-size:38px;margin:0}.end button{border-radius:24px;padding:0 22px;font-weight:700;align-self:start;background:#0c1a14;color:#fff}
 </style>
-<main id="study" hidden><header><div class="top"><button id="back">Units</button><b id="name"></b><span id="score" aria-live="polite"></span></div><div class="bar"><i id="prog"></i></div>
+<main id="study" hidden><header><div class="top"><button id="back">‹ Main Menu</button><b id="name"></b><span id="score" aria-live="polite"></span></div><div class="bar"><i id="prog"></i></div>
 <nav aria-label="Show"><button data-f="">All</button><button data-f="q">Quick check</button><button data-f="n">NCLEX prep</button><button data-f="f">Facts</button></nav></header><div id="feed" tabindex="0" aria-label="Study cards"></div></main>
 <script src="cards.js"></script>
 <script>
@@ -138,7 +138,7 @@ const head=()=>{const r=run(),a=Object.entries(r.ans);$('#score').textContent=a.
 const l=list(),i=l.indexOf(r.at);$('#prog').style.width=(r.at==='end'?100:l.length?(Math.max(i,0)+1)/(l.length+1)*100:0)+'%'};
 const endCard=()=>{const k=S.cur,n=run().order.length;if(!n)return k==='miss'?['Nothing to retry','Questions you get wrong will collect here.']:['No bookmarks yet','Tap Bookmark on any card to keep it here.'];
 return k==='all'?['Set complete','Ready for more? The next set is a fresh mix.','Deal another 25']:k==='miss'?['That’s all of them','Questions you got right have left this pile.',S.miss.length?'Retry what’s left':'']:k==='save'?['End of your bookmarks','']:['You finished the unit',S.miss.length?'Your missed cards are waiting if you want another try.':'Nice work.','Shuffle and start over']};
-const endHtml=()=>{const [t,p,b]=endCard();return `<h2>${t}</h2><p>${p}</p>${b?`<button data-again>${b}</button>`:''}${S.miss.length&&S.cur!=='miss'&&run().order.length?`<button data-miss>Retry missed cards (${S.miss.length})</button>`:''}<button data-home>Back to units</button>`};
+const endHtml=()=>{const [t,p,b]=endCard();return `<h2>${t}</h2><p>${p}</p>${b?`<button data-again>${b}</button>`:''}${S.miss.length&&S.cur!=='miss'&&run().order.length?`<button data-miss>Retry missed cards (${S.miss.length})</button>`:''}<button data-home>Back to main menu</button>`};
 // Neighbouring cards always show different pictures
 const shift=Math.random()*SCENES|0;
 const draw=()=>{feed.innerHTML=list().map((i,n)=>{const c=by[i];return `<section class="card ${c.k}" data-id="${i}"><svg class="bg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${scene(n+shift,CARDS.indexOf(c)+1)}</svg><div class="gap"></div><div class="txt">${body(c)}</div></section>`}).join('')+
@@ -161,7 +161,7 @@ if(r.ans[id])feed.querySelector('.end').innerHTML=endHtml();
 feed.scrollTop=y;head();keep();el.querySelector(sel).focus({preventScroll:true})});
 let tm;feed.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!S.cur)return;let c;for(const e of feed.children)if(e.offsetTop<=feed.scrollTop+40)c=e;if(c){run().at=c.dataset.id;head();keep()}},120)});
 addEventListener('keydown',e=>{const d={ArrowDown:1,PageDown:1,ArrowUp:-1,PageUp:-1}[e.key];if(d&&S.cur){e.preventDefault();go(d)}});
-const boot=d=>{try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}load(d);if(S.cur&&S.runs[S.cur]){$('#home').hidden=true;$('#study').hidden=false;$('#name').textContent={all:'All units',miss:'Missed cards',save:'Bookmarked'}[S.cur]||'Unit '+S.cur;draw()}else home()};
+const boot=d=>{try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}load(d);home()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
