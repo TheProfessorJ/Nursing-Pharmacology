@@ -131,7 +131,7 @@ const open=k=>{S.cur=k;S.f='';if(k==='miss'||k==='save'||!S.runs[k]||!S.runs[k].
 const body=c=>{const r=run(),a=r.ans[c.id],pk=r.pick[c.id]||[],multi=c.r,on=S.save.includes(c.id);
 return `<p class="kind">${a?(ok(c,a)?'Correct':'Not quite'):KIND[c.k]+(multi?': select all that apply':'')}</p><h2>${c.h}</h2>`+
 (c.o?`<div class="opts">${ord(c).map(i=>{const y=i<right(c),m=a&&a.includes(i);return `<button data-i="${i}" ${a?'disabled':''} ${multi&&!a?`aria-pressed="${pk.includes(i)}"`:''} class="${a?(y?'yes':m?'no':''):''}"><span>${c.o[i]}</span>${a&&y?`<span>${multi&&!m?'Missed this one':'Correct'}</span>`:m?'<span>Your answer</span>':''}</button>`}).join('')}</div>${multi&&!a?`<button class="chk" data-chk ${pk.length?'':'disabled'}>Check answer</button>`:''}`:'')+
-(!c.o||a?`<p>${c.t}</p><p class="src">Module ${c.u} lecture, slide${/\D/.test(c.s)?"s":""} ${c.s}${c.l?`<br><a href="${c.l[1]}" target="_blank" rel="noopener">${c.l[0]}</a>`:''}</p>`:'')+
+(!c.o||a?`<p>${c.t}</p><p class="src">Module ${c.u} lecture${c.l?`<br><a href="${c.l[1]}" target="_blank" rel="noopener">${c.l[0]}</a>`:''}</p>`:'')+
 `<div class="act"><button data-save aria-pressed="${on}">${on?'Bookmarked':'Bookmark'}</button><button class="next" data-next>Next</button></div>`};
 const list=()=>run().order.filter(i=>!S.f||by[i].k===S.f);
 const head=()=>{const r=run(),a=Object.entries(r.ans);$('#score').textContent=a.length?`${a.filter(([i,v])=>ok(by[i],v)).length} of ${a.length} right`:'';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.f));
